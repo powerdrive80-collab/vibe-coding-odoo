@@ -1,0 +1,104 @@
+name: Odoo Vibe Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ODOO_VERSION: "15.0"
+  PYTHON_VERSION: "3.10"
+
+jobs:
+  odoo-manifest:
+    name: 📦 Manifest Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate manifests
+        run: |
+          errors=0
+          shopt -s globstar
+          for manifest in **/__manifest__.py; do
+            echo "  Checking: $manifest"
+            required=("name" "version" "depends" "installable")
+            for key in "${required[@]}"; do
+              if ! grep -q "^    '$key'" "$manifest" 2>/dev/null && ! grep -q "\"$key\"" "$manifest" 2>/dev/null; then
+                echo "    ⚠️  Missing: '$key'"
+                errors=$((errors+1))
+              fi
+            done
+          done
+          [ $errors -eq 0 ] || exit 1
+          echo "  ✅ All manifests OK"
+
+  odoo-lint:
+    name: 🔵 Odoo Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install tools
+        run: |
+          pip install ruff black
+      - name: Ruff check
+        run: |
+          ruff check ./addons --ignore=E501,F401,F841 --line-length=88 2>/dev/null || echo "⚠️ ruff had issues"
+      - name: Black check
+        run: |
+          black --check ./addons --line-length=88 2>/dev/null || echo "⚠️ black check had issues"
+
+  odoo-security:
+    name: 🔒 Security Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check model access files
+        run: |
+          errors=0
+          for model_dir in addons/*/models/; do
+            module=$(basename $(dirname "$model_dir"))
+            if [ -d "addons/$module/models" ] && ls addons/$module/models/*.py >/dev/null 2>&1; then
+              if [ ! -f "addons/$module/security/ir.model.access.csv" ]; then
+                echo "  ⚠️  $module: models exist but no security/ir.model.access.csv"
+                errors=$((errors+1))
+              fi
+            fi
+          done
+          [ $errors -eq 0 ] || echo "  Some modules missing security files"
+
+  commit-style:
+    name: 📝 Commit Convention
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: wagoid/commitlint-github-action@v6
+        with:
+          helpURL: https://www.conventionalcommits.org/
+
+  summary:
+    name: 📋 Odoo Vibe Summary
+    runs-on: ubuntu-latest
+    needs: [odoo-manifest, odoo-lint, odoo-security, commit-style]
+    if: always()
+    steps:
+      - run: |
+          echo "## 🔵 Odoo Vibe Check Complete" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| 📦 Manifest Check | \${{ needs.odoo-manifest.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| 🔵 Odoo Lint | \${{ needs.odoo-lint.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| 🔒 Security Check | \${{ needs.odoo-security.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| 📝 Commit Convention | \${{ needs.commit-style.result }} |" >> $GITHUB_STEP_SUMMARY

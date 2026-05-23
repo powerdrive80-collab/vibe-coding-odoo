@@ -1,0 +1,95 @@
+# --- Dependencies ---
+node_modules/
+.pnp
+.pnp.js
+.pnp.loader.mjs
+vendor/
+.bundle/
+
+# --- Build output ---
+dist/
+build/
+out/
+.next/
+.nuxt/
+.cache/
+target/
+*.tsbuildinfo
+
+# --- Environment & secrets ---
+.env
+.env.local
+.env.*.local
+*.pem
+credentials.json
+*.log
+
+# --- IDE & editors ---
+.idea/
+.vscode/settings.json
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- OS artifacts ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Node ---
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Testing ---
+coverage/
+.nyc_output/
+junit.xml
+
+# --- Odoo-specific ---
+# Odoo runfiles and temp
+*.pyc
+*.pyo
+*.rpc
+__pycache__/
+*.odb
+
+# Odoo database dumps
+*.dump
+*.sql
+*.backup
+
+# Odoo filestore
+filestore/
+.local/
+.sessions/
+
+# Docker volumes (local copies)
+postgresql-data/
+odoo-data/
+
+# Vibe-specific
+*.vibe.*.bak
+flow-state.*

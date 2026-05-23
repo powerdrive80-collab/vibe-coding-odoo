@@ -1,0 +1,81 @@
+# Pre-commit hooks — Odoo Edition
+# Quality gates for Odoo module development
+# Install: pre-commit install --hook-type pre-commit --hook-type commit-msg
+# Manual:  pre-commit run --all-files
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: detect-private-key
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+      - id: check-case-conflict
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.0.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: []
+
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 25.1.0
+    hooks:
+      - id: black
+        language_version: python3.10
+        args: ["--line-length=88"]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.6
+    hooks:
+      - id: ruff
+        args: ["--fix", "--exit-non-zero-on-fix"]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v4.0.0-alpha.8
+    hooks:
+      - id: prettier
+        types_or: [javascript, jsx, typescript, tsx, json, css, scss, markdown, yaml]
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.1
+    hooks:
+      - id: codespell
+        args: ["--ignore-words-list", "crate,odoo,acccount"]
+        stages: [pre-commit]
+
+  # ---- Odoo-specific local hooks ----
+  - repo: local
+    hooks:
+      - id: odoo-manifest-check
+        name: Odoo manifest check
+        description: Validate manifests have required keys
+        language: pygrep
+        entry: '^(name|depends):'
+        files: '__manifest__\.py$'
+        types: [file]
+
+      - id: odoo-model-naming
+        name: Odoo model naming convention
+        description: Model names should be lowercase dotted notation
+        language: pygrep
+        entry: '_name\s*=\s*["\x27][a-z][a-z0-9._]*["\x27]'
+        files: 'models/.*\.py$'
+        pass_filenames: true
+
+      - id: odoo-no-print
+        name: Odoo no print statements
+        description: Use _logger instead of print in Odoo modules
+        language: pygrep
+        entry: '^\s*print\('
+        files: '\.py$'
+        exclude: 'tests/'

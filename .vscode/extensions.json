@@ -1,0 +1,31 @@
+// VS Code recommended extensions for Odoo development
+{
+  "recommendations": [
+    "github.copilot",
+    "github.copilot-chat",
+    "github.vscode-pull-request-github",
+    "eamodio.gitlens",
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "bradlc.vscode-tailwindcss",
+    "wayou.vscode-todo-highlight",
+    "vivaxy.vscode-conventional-commits",
+    "mikestead.dotenv",
+    "streetsidesoftware.code-spell-checker",
+    "yzhang.markdown-all-in-one",
+    "oderwat.indent-rainbow",
+    "aaron-bond.better-comments",
+    "pkief.material-icon-theme",
+    "mhutchie.git-graph",
+    "github.vscode-github-actions",
+    "formulahendry.auto-rename-tag",
+    "christian-kohler.path-intellisense",
+    "naumovs.color-highlight",
+    "odoo.odoo-snippets-odoo",
+    "odoo-ide.odoo-ide",
+    "adpyke.vscode-sql-formatter",
+    "mtxr.sqltools"
+  ]
+}
